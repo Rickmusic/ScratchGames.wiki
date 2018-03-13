@@ -4,7 +4,8 @@ CREATE TABLE `lobbies` (
     `name` VARCHAR(255), 
     `type` ENUM('public', 'private') NOT NULL DEFAULT 'public', 
     `game` ENUM('UNO', 'SomeGame') NOT NULL DEFAULT 'UNO', 
-    `maxPlayers` INTEGER, `maxSpectators` INTEGER, 
+    `maxPlayers` INTEGER, 
+    `maxSpectators` INTEGER, 
     `createdAt` DATETIME NOT NULL, 
     `updatedAt` DATETIME NOT NULL, 
     PRIMARY KEY (`id`)
@@ -18,7 +19,9 @@ CREATE TABLE `users` (
     `role` ENUM('player', 'spectator'), 
     `createdAt` DATETIME NOT NULL, 
     `updatedAt` DATETIME NOT NULL, 
-    PRIMARY KEY (`id`)
+    `lobbyId` CHAR(36) BINARY, 
+    PRIMARY KEY (`id`), 
+    FOREIGN KEY (`lobbyId`) REFERENCES `lobbies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 ```
 ```SQL
@@ -35,7 +38,9 @@ CREATE TABLE `authorization` (
     `googleName` VARCHAR(255), 
     `createdAt` DATETIME NOT NULL, 
     `updatedAt` DATETIME NOT NULL, 
-    PRIMARY KEY (`id`)
+    `userId` CHAR(36) BINARY, 
+     PRIMARY KEY (`id`), 
+     FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 ```
 ```SQL
@@ -46,7 +51,9 @@ CREATE TABLE `tokens` (
     `expires` DATETIME, 
     `createdAt` DATETIME NOT NULL, 
     `updatedAt` DATETIME NOT NULL, 
-    PRIMARY KEY (`id`)
+    `userId` CHAR(36) BINARY, 
+    PRIMARY KEY (`id`), 
+    FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 ```
 ```SQL
@@ -57,6 +64,12 @@ CREATE TABLE `messages` (
     `message` VARCHAR(255), 
     `createdAt` DATETIME NOT NULL, 
     `updatedAt` DATETIME NOT NULL, 
-    PRIMARY KEY (`id`)
+    `SenderId` CHAR(36) BINARY, 
+    `lobbyId` CHAR(36) BINARY, 
+    `ToId` CHAR(36) BINARY, 
+    PRIMARY KEY (`id`), 
+    FOREIGN KEY (`SenderId`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE, 
+    FOREIGN KEY (`lobbyId`) REFERENCES `lobbies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE, 
+    FOREIGN KEY (`ToId`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 ```
